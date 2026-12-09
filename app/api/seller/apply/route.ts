@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 
 const applicationSchema = z.object({
   shopName: z.string().trim().min(2).max(100),
-  country: z.enum(["Pakistan", "United States", "United Kingdom", "United Arab Emirates", "Saudi Arabia", "Other"]),
+  country: z.string().trim().min(2).max(100),
   description: z.string().trim().min(30).max(2000),
 });
 
@@ -17,6 +17,12 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Please provide a shop name, country and description of at least 30 characters." }, { status: 400 });
 
   try {
+    const country = await prisma.country.findFirst({
+      where: { name: parsed.data.country },
+      select: { name: true },
+    });
+    if (!country) return NextResponse.json({ error: "Choose a country from the available list." }, { status: 400 });
+
     const existing = await prisma.seller.findUnique({ where: { userId: user.id }, select: { id: true, status: true } });
     if (existing) {
       return NextResponse.json({ message: `Your seller application is ${existing.status.toLowerCase()}.` }, { status: 200 });
@@ -25,14 +31,14 @@ export async function POST(request: Request) {
     await prisma.seller.create({
       data: {
         userId: user.id,
-        country: parsed.data.country,
+        country: country.name,
         description: parsed.data.description,
         shop: {
           create: {
             name: parsed.data.shopName,
             slug: `${slugBase || "shop"}-${user.id.slice(-8)}`,
             description: parsed.data.description,
-            country: parsed.data.country,
+            country: country.name,
           },
         },
       },

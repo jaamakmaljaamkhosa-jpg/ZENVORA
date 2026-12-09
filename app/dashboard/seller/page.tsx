@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/db";
@@ -39,7 +40,7 @@ export default async function SellerDashboardPage() {
   const managedProducts = (seller?.shop?.products ?? []).map((product) => ({ ...product, price: product.price.toString() }));
 
   return <main className="mx-auto min-h-[70vh] max-w-5xl px-4 py-12 md:px-8">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-forest">Seller workspace</p><h1 className="mt-2 text-4xl font-semibold tracking-[-.05em]">{seller?.shop?.name ?? "Your shop"}</h1><p className="mt-2 text-sm text-stone-500">Manage product drafts and your storefront.</p></div><SignOutButton /></div>
+    <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-forest">Seller workspace</p><h1 className="mt-2 text-4xl font-semibold tracking-[-.05em]">{seller?.shop?.name ?? "Your shop"}</h1><p className="mt-2 text-sm text-stone-500">Manage product drafts and your storefront.</p></div><div className="flex items-center gap-4">{user.role === "SELLER" && <Link className="text-sm font-semibold text-forest underline" href="/dashboard/seller/payments">Payment settings</Link>}<SignOutButton /></div></div>
     <div className="mt-8 grid gap-4 sm:grid-cols-3">
       {[["Products", String(seller?.shop?.products.length ?? 0)], ["Order items", String(orderItems.length)], ["Completed earnings", earnings.size ? [...earnings].map(([currency, amount]) => `${currency} ${amount.toFixed(2)}`).join(", ") : "—"]].map(([label, value]) => <div key={label} className="rounded-2xl bg-white p-5"><p className="text-sm text-stone-500">{label}</p><p className="mt-2 text-3xl font-semibold">{value}</p></div>)}
     </div>

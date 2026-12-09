@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Prisma } from "@prisma/client";
 import { calculateCommissionAmounts } from "@/lib/commission";
+import { isPaymentMethodAvailable } from "@/lib/payment-methods";
 import { addressInputSchema, checkoutInputSchema } from "@/lib/validation";
 
 test("commission splits gross at exactly ten percent with cent rounding", () => {
@@ -12,9 +13,28 @@ test("commission splits gross at exactly ten percent with cent rounding", () => 
   assert.equal(breakdown.rate.toFixed(2), "0.10");
 });
 
+test("commission splits a $100 order item into $10 platform and $90 seller shares", () => {
+  const breakdown = calculateCommissionAmounts(new Prisma.Decimal("100.00"));
+  assert.equal(breakdown.platformAmount.toFixed(2), "10.00");
+  assert.equal(breakdown.sellerAmount.toFixed(2), "90.00");
+});
+
 test("commission split rejects negative and non-finite amounts", () => {
   assert.throws(() => calculateCommissionAmounts(new Prisma.Decimal("-0.01")));
   assert.throws(() => calculateCommissionAmounts(new Prisma.Decimal("NaN")));
+});
+
+test("country payment methods are visible only after country, method, and provider are configured", () => {
+  const configured = {
+    countryEnabled: true,
+    methodEnabled: true,
+    methodStatus: "CONFIGURED" as const,
+    providerStatus: "CONFIGURED" as const,
+  };
+  assert.equal(isPaymentMethodAvailable(configured), true);
+  assert.equal(isPaymentMethodAvailable({ ...configured, countryEnabled: false }), false);
+  assert.equal(isPaymentMethodAvailable({ ...configured, methodStatus: "PENDING_REVIEW" }), false);
+  assert.equal(isPaymentMethodAvailable({ ...configured, providerStatus: "NOT_CONFIGURED" }), false);
 });
 
 test("checkout input rejects duplicate items and invalid quantities", () => {

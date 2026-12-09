@@ -45,7 +45,7 @@ Zenvora is a Next.js App Router marketplace for independent sellers and internat
    npm run build
    ```
 
-Railway or another Node.js host can run the app with `npm run build` and `npm start`. Configure the PostgreSQL connection and session secret in the hosting provider's environment settings, and run `npm run db:deploy` as a release/deploy step. Without `DATABASE_URL`, the public storefront uses a clearly labeled local demonstration catalog; database-backed APIs report an unavailable service rather than pretending to connect. No deployment, billing or external account has been created by this project.
+Railway or another Node.js host can run the app with `npm run build` and `npm start`. Provision PostgreSQL, set `DATABASE_URL` and `SESSION_SECRET` in the hosting provider's environment settings, and run `npm run db:deploy` as a release/deploy step. Run `npm run db:seed` once after the first migration to add categories and disabled country reference rows. Without `DATABASE_URL`, the public storefront uses a clearly labeled local demonstration catalog; database-backed APIs report an unavailable service rather than pretending to connect. No deployment, billing or external account has been created by this project.
 
 ## Access control and accounts
 
@@ -72,13 +72,29 @@ Railway or another Node.js host can run the app with `npm run build` and `npm st
 - Currency and country fields are modeled, but live exchange rates and localized price conversions are not implemented. English/Urdu selection persists and updates document language/direction; primary navigation and homepage hero copy are translated, while the rest of the interface still needs complete Urdu translation and RTL review.
 - No payment, mail, analytics, shipping or cloud image credentials are present or required for the local storefront. Add provider credentials only after selecting and testing those services. Do not treat a checkout validation response as an order or payment confirmation.
 
+## Financial readiness and provider configuration
+
+The financial schema now has country/payment-provider/method configuration, seller payout-account references, idempotent transaction/payout/refund records, exchange-rate snapshots, webhook-event deduplication, and audit-log storage. Country rows are seeded disabled; no payment providers or payment methods are configured. The schema does not itself execute or verify payments, refunds, payouts, KYC, exchange rates, or webhooks.
+
+**No real payment or payout provider is integrated.** Checkout therefore remains unavailable and does not create an order or charge a buyer. Do not set a provider or method to `CONFIGURED`/enabled until the provider's official APIs, merchant eligibility and approvals, country-specific legal requirements, credentials, webhook signing and operational controls have been independently verified and implemented. Payment credentials belong in the deployment secret manager, not PostgreSQL or Git. Seller account records are designed to retain a provider-issued reference only; do not store bank logins, PINs, OTPs, card security codes, or raw bank details.
+
+The seeded country/currency rows are reference data, not a declaration that Zenvora can legally operate or accept a particular payment method in those markets. Seller applications draw country choices from those database rows; further countries can be added as data, but there is not yet an admin UI for country/provider configuration. The read-only `/api/payment-methods?country=XX` endpoint and seller payment status/history page expose only methods whose country, method and provider are all enabled and marked configured. No methods are seeded, so results are empty until verified provider integrations are implemented and configured. Buyer checkout payment selection, hosted onboarding, payout-account changes and payout execution are not implemented.
+
+## Railway operations
+
+- Required runtime variables: `DATABASE_URL` (Railway PostgreSQL connection string) and `SESSION_SECRET` (at least 32 characters). No payment-provider or image-storage variables are currently consumed by the application.
+- Build/start: `npm run build` and `npm start`. Run `npm run db:deploy` as a release step before serving traffic; run `npm run db:seed` only when initializing reference data.
+- Backups: enable and verify PostgreSQL backups in the hosting provider. Before risky schema changes, also create an encrypted `pg_dump` backup; periodically test restoring it into a separate database. Never commit backup files or credentials.
+- Recovery: provision a replacement PostgreSQL database, restore the latest verified backup, set its `DATABASE_URL` and the existing `SESSION_SECRET`, run `npm run db:deploy`, then validate application health before directing traffic to it.
+- No production deployment, paid service, or external provider account has been created or tested by this repository.
+
 ## Main paths
 
 - `app/`: storefront pages, dashboards and API routes
 - `components/`: reusable UI and client interactions
 - `lib/`: Prisma client, session helpers, sample catalog and commission calculation
 - `prisma/schema.prisma`: PostgreSQL data model
-- `prisma/migrations/`: initial SQL migration
+- `prisma/migrations/`: additive PostgreSQL migrations
 
 ## License and product imagery
 
