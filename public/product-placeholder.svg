@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 940" fill="none">
+  <rect width="800" height="940" fill="#E9EEE8"/>
+  <circle cx="400" cy="390" r="118" fill="#D6E3D7"/>
+  <path d="M336 432h128l-12-84h-104l-12 84Z" fill="#496B56"/>
+  <path d="M358 348c0-24 18-44 42-44s42 20 42 44" stroke="#496B56" stroke-width="12"/>
+  <path d="M290 518h220" stroke="#A8B9AA" stroke-width="8" stroke-linecap="round"/>
+  <text x="400" y="578" fill="#496B56" font-family="sans-serif" font-size="24" text-anchor="middle">Zenvora marketplace</text>
+</svg>

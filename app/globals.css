@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f8f8f4; color: #13201d; }
+html[lang="ur"] body { font-family: "Noto Naskh Arabic", "Noto Nastaliq Urdu", Arial, sans-serif; }
+::selection { background: #dcebe1; }
+.form-input { display: block; width: 100%; margin-top: .5rem; border: 1px solid #e7e5e4; border-radius: .75rem; background: #fff; padding: .8rem 1rem; outline: none; }
+.form-input:focus { border-color: #174c3c; box-shadow: 0 0 0 3px rgb(23 76 60 / 10%); }
